@@ -1,0 +1,25 @@
+{
+  "name": "VeuPlay — Trending Movies Only",
+  "short_name": "VeuPlay",
+  "description": "Pay-Per-View OTT streaming. Watch trending movies starting at ₹9 with Ticket9 rental passes.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "categories": ["entertainment", "movies"],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

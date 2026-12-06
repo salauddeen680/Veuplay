@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'salauddeen680@gmail.com';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.role == 'user'
+          || (isAdmin() && request.resource.data.role == 'admin'));
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeSessionId']));
+      allow delete: if isAdmin();
+    }
+
+    match /movies/{movieId} {
+      allow read: if signedIn() && (resource.data.status == 'active' || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/payment {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.planType in ['single', 'combo']
+        && request.resource.data.amount in [9, 15]
+        && request.resource.data.utr.matches('^[0-9]{12}$');
+      allow update, delete: if isAdmin();
+    }
+
+    match /watchPasses/{passId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
